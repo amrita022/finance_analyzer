@@ -4,6 +4,7 @@ const dynamo = require("../../utils/dynamoClient");
 const sns = require("../../utils/snsClient");
 const response = require("../../utils/response");
 const authenticate = require("../../middleware/authMiddleware");
+const { logError, sendGenericError } = require("../../utils/errorHandler");
 const { randomUUID } = require("crypto");
 
 exports.handler = async (event) => {
@@ -29,8 +30,11 @@ exports.handler = async (event) => {
 
     return response(201, { message: "Expense created", expense: item });
   } catch (err) {
-    console.error("Error creating expense:", err);
-    return response(500, { error: err.message });
+    logError("createExpense", err);
+    if (err.message.includes("No token provided")) {
+      return response(401, { error: "Unauthorized" });
+    }
+    return sendGenericError(response, 500, "Failed to create expense");
   }
 };
 

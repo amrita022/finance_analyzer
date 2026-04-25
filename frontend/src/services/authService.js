@@ -11,8 +11,8 @@ import {
 Amplify.configure({
   Auth: {
     Cognito: {
-      userPoolId: "ap-south-1_wJr733o4n",
-      userPoolClientId: "4arbgs1cmr4lbkn1a0lmfbml05",
+      userPoolId: import.meta.env.VITE_COGNITO_USER_POOL_ID,
+      userPoolClientId: import.meta.env.VITE_COGNITO_CLIENT_ID,
     },
   },
 });

@@ -1,9 +1,9 @@
 const { CognitoJwtVerifier } = require("aws-jwt-verify");
 
 const verifier = CognitoJwtVerifier.create({
-  userPoolId: "ap-south-1_wJr733o4n",
+  userPoolId: process.env.COGNITO_USER_POOL_ID,
   tokenUse: "access",
-  clientId: "4arbgs1cmr4lbkn1a0lmfbml05",
+  clientId: process.env.COGNITO_CLIENT_ID,
 });
 
 const authenticate = async (event) => {

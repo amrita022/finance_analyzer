@@ -3,10 +3,11 @@ import os
 import urllib.request
 
 def lambda_handler(event, context):
+    cors_origin = os.environ.get('CORS_ORIGIN', '*')
     headers = {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Headers": "*",
-        "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
+        "Access-Control-Allow-Origin": cors_origin,
+        "Access-Control-Allow-Headers": "Content-Type,Authorization",
+        "Access-Control-Allow-Methods": "POST,OPTIONS"
     }
     try:
         body = json.loads(event.get("body", "{}"))
@@ -45,5 +46,13 @@ Reply with just the category name only."""
 
         return {"statusCode": 200, "headers": headers, "body": json.dumps({"category": category})}
 
+    except json.JSONDecodeError:
+        return {"statusCode": 400, "headers": headers, "body": json.dumps({"error": "Invalid JSON format"})}
+    except urllib.error.HTTPError as e:
+        # Log the actual error for debugging but don't expose it
+        print(f"API Error: {str(e)}")
+        return {"statusCode": 503, "headers": headers, "body": json.dumps({"error": "AI service unavailable"})}
     except Exception as e:
-        return {"statusCode": 200, "headers": headers, "body": json.dumps({"category": "Other", "error": str(e)})}
+        # Log the actual error for debugging but don't expose it
+        print(f"Unexpected error: {str(e)}")
+        return {"statusCode": 500, "headers": headers, "body": json.dumps({"error": "An error occurred processing your request"})}
